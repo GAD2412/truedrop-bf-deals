@@ -1,0 +1,144 @@
+import { CATALOG_META, DEALS } from './deals.js';
+import { groupCrossStoreDeals, renderComparisonMatrix } from './compare.js';
+import {
+  DEFAULT_FILTERS,
+  buildFacetOptions,
+  filterDeals,
+  parseHashState,
+  serializeHashState,
+  sortDeals,
+  summarizeCatalog,
+} from './filters.js';
+import {
+  escapeHtml,
+  renderAuditSummary,
+  renderDealAuditDrawer,
+  renderDealGrid,
+  renderFilterToolbar,
+  renderResultsMeta,
+} from './render.js';
+
+export function initDealFinder() {
+  const els = {
+    summary: document.getElementById('audit-summary'),
+    filterBar: document.getElementById('filter-bar'),
+    compare: document.getElementById('compare-section'),
+    resultsMeta: document.getElementById('results-meta'),
+    grid: document.getElementById('deal-grid'),
+    drawer: document.getElementById('audit-drawer'),
+    footerMeta: document.getElementById('footer-meta'),
+  };
+
+  const facets = buildFacetOptions(DEALS);
+  const compareGroups = groupCrossStoreDeals(DEALS);
+  const compareLookup = new Map(compareGroups.map((g) => [g.id, g.offers.length]));
+  const byId = new Map(DEALS.map((d) => [d.id, d]));
+
+  let state = parseHashState(window.location.hash);
+
+  function syncHash() {
+    const next = serializeHashState(state);
+    if (window.location.hash !== next) {
+      history.replaceState(null, '', next);
+    }
+  }
+
+  function renderAll(refocusSearch = false) {
+    const visible = sortDeals(filterDeals(DEALS, state), state.sort);
+    const summary = summarizeCatalog(DEALS, visible);
+    els.summary.innerHTML = renderAuditSummary(summary, CATALOG_META);
+
+    const activeSearchPos = refocusSearch && document.activeElement?.id === 'f-search'
+      ? document.activeElement.selectionStart
+      : null;
+
+    els.filterBar.innerHTML = renderFilterToolbar(state, facets, compareGroups.length, summary.warnings);
+    if (activeSearchPos !== null) {
+      const inp = document.getElementById('f-search');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(activeSearchPos, activeSearchPos);
+      }
+    }
+
+    if (state.view === 'compare') {
+      const needle = (state.q || '').trim().toLowerCase();
+      const filteredGroups = compareGroups.filter((g) => {
+        if (state.category !== 'all' && g.category !== state.category) return false;
+        if (state.store !== 'all' && !g.offers.some((o) => o.store === state.store)) return false;
+        if (needle && !g.label.toLowerCase().includes(needle) && !g.offers.some((o) => o.store.toLowerCase().includes(needle))) return false;
+        return true;
+      });
+      els.compare.hidden = false;
+      els.compare.innerHTML = renderComparisonMatrix(filteredGroups, escapeHtml);
+    } else {
+      els.compare.hidden = true;
+      els.compare.innerHTML = '';
+    }
+
+    els.resultsMeta.innerHTML = renderResultsMeta(state, visible.length, DEALS.length);
+    els.grid.innerHTML = renderDealGrid(visible, compareLookup, state);
+    els.footerMeta.textContent = `${DEALS.length} deals audited · Last checked ${CATALOG_META.lastVerifiedIso}`;
+
+    const activeDeal = state.dealId ? byId.get(state.dealId) : null;
+    if (activeDeal) {
+      const peers = activeDeal.compareGroup
+        ? DEALS.filter((d) => d.compareGroup === activeDeal.compareGroup).sort((a, b) => a.salePrice - b.salePrice)
+        : [activeDeal];
+      els.drawer.innerHTML = renderDealAuditDrawer(activeDeal, peers);
+      els.drawer.hidden = false;
+    } else {
+      els.drawer.hidden = true;
+      els.drawer.innerHTML = '';
+    }
+    syncHash();
+  }
+
+  function updateState(patch, refocusSearch = false) {
+    state = { ...state, ...patch };
+    renderAll(refocusSearch);
+  }
+
+  els.filterBar.addEventListener('input', (e) => {
+    if (e.target.id === 'f-search') {
+      updateState({ q: e.target.value }, true);
+    }
+  });
+
+  els.filterBar.addEventListener('change', (e) => {
+    const { id, value } = e.target;
+    if (id === 'f-category') updateState({ category: value });
+    else if (id === 'f-store') updateState({ store: value });
+    else if (id === 'f-discount') updateState({ minDiscount: Number(value) || 0 });
+    else if (id === 'f-verdict') updateState({ verdict: value });
+    else if (id === 'f-sort') updateState({ sort: value });
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) {
+      if (e.target === els.drawer) updateState({ dealId: null });
+      return;
+    }
+    const action = btn.dataset.action;
+    if (action === 'reset-filters') updateState({ ...DEFAULT_FILTERS });
+    else if (action === 'view-deals') updateState({ view: 'deals', verdict: state.verdict === 'warnings' ? 'all' : state.verdict });
+    else if (action === 'view-compare') updateState({ view: 'compare', verdict: 'all' });
+    else if (action === 'view-warnings') updateState({ view: 'deals', verdict: 'warnings' });
+    else if (action === 'open-audit') updateState({ dealId: btn.dataset.id });
+    else if (action === 'close-audit') updateState({ dealId: null });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.dealId) updateState({ dealId: null });
+  });
+
+  window.addEventListener('hashchange', () => {
+    state = parseHashState(window.location.hash);
+    renderAll();
+  });
+
+  renderAll();
+}
+
+initDealFinder();

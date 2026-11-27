@@ -87,7 +87,7 @@ await cdp('Runtime.enable');
 
 const shots = [
   { file: '01-cover.png', hash: '#/', width: 1280, height: 800, mobile: false },
-  { file: '02-filters-compare.png', hash: '#/compare?cat=Audio+%26+TV', width: 1280, height: 800, mobile: false },
+  { file: '02-filters-compare.png', hash: '#/compare?cat=Laptops+%26+PC&min=20', width: 1280, height: 800, mobile: false },
   { file: '03-verdict-audit.png', hash: '#/?verdict=warnings&deal=beats-studio-pro-tgt', width: 1280, height: 800, mobile: false },
   { file: '04-mobile.png', hash: '#/', width: 390, height: 844, mobile: true },
 ];

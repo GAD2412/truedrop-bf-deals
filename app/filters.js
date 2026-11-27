@@ -48,8 +48,39 @@ export function filterDeals(deals, state) {
   });
 }
 
-export function sortDeals(deals, sortBy) {
+export function diversifyTopDeals(sortedDeals) {
+  const picked = [];
+  const seenCats = new Set();
+  const seenStores = new Set();
+  const seenGroups = new Set();
+  const pickedIds = new Set();
+  for (const pass of ['strict', 'cat-only']) {
+    for (const deal of sortedDeals) {
+      if (picked.length >= 6) break;
+      if (pickedIds.has(deal.id) || seenCats.has(deal.category)) continue;
+      if (deal.compareGroup && seenGroups.has(deal.compareGroup)) continue;
+      if (pass === 'strict' && seenStores.has(deal.store)) continue;
+      picked.push(deal);
+      pickedIds.add(deal.id);
+      seenCats.add(deal.category);
+      seenStores.add(deal.store);
+      if (deal.compareGroup) seenGroups.add(deal.compareGroup);
+    }
+  }
+  return [...picked, ...sortedDeals.filter((d) => !pickedIds.has(d.id))];
+}
+
+export function sortDeals(deals, sortBy, state = DEFAULT_FILTERS) {
   const copy = [...deals];
+  if (state.verdict === 'warnings' && sortBy === 'best-value') {
+    copy.sort((a, b) => {
+      const aInf = a.verdict === 'inflated-msrp' ? 1 : 0;
+      const bInf = b.verdict === 'inflated-msrp' ? 1 : 0;
+      return bInf - aInf
+        || computeDiscountPct(b.salePrice, b.usualPrice) - computeDiscountPct(a.salePrice, a.usualPrice);
+    });
+    return copy;
+  }
   copy.sort((a, b) => {
     if (sortBy === 'biggest-pct') {
       return computeDiscountPct(b.salePrice, b.usualPrice) - computeDiscountPct(a.salePrice, a.usualPrice)
@@ -64,18 +95,26 @@ export function sortDeals(deals, sortBy) {
     }
     return scoreDealAuthenticity(b) - scoreDealAuthenticity(a) || a.product.localeCompare(b.product);
   });
-  return copy;
+  const isDefaultFeed = sortBy === 'best-value'
+    && state.category === 'all'
+    && state.store === 'all'
+    && state.verdict === 'all'
+    && !state.q
+    && Number(state.minDiscount) === 0;
+  return isDefaultFeed ? diversifyTopDeals(copy) : copy;
 }
 
 export function summarizeCatalog(allDeals, visibleDeals) {
   const stores = new Set(allDeals.map((d) => d.store));
   let allTimeLows = 0;
   let strongDeals = 0;
-  let warnings = 0;
+  let routineSales = 0;
+  let inflatedMsrp = 0;
   for (const d of allDeals) {
     if (d.verdict === 'all-time-low') allTimeLows += 1;
     else if (d.verdict === 'strong-deal') strongDeals += 1;
-    else warnings += 1;
+    else if (d.verdict === 'routine-sale') routineSales += 1;
+    else inflatedMsrp += 1;
   }
   return {
     totalDeals: allDeals.length,
@@ -83,7 +122,9 @@ export function summarizeCatalog(allDeals, visibleDeals) {
     storeCount: stores.size,
     allTimeLows,
     strongDeals,
-    warnings,
+    routineSales,
+    inflatedMsrp,
+    warnings: routineSales + inflatedMsrp,
   };
 }
 

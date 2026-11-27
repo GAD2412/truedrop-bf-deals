@@ -25,7 +25,7 @@ export function renderAuditSummary(summary, catalogMeta) {
 
 export function renderAuditAlert(compareCount, warningCount) {
   return `
-    <div><strong>Audit Alert:</strong> Amazon beats B&amp;H by $299 on MacBook Air M5 · Target charges +$31 on AirPods Pro 3 &amp; inflated MSRP on Beats Studio Pro.</div>
+    <div><strong>Audit Alert:</strong> Amazon beats B&amp;H by $299 on MacBook Air M5 · Walmart beats Amazon by $61 on Ninja Crispi · Target +$31 on AirPods Pro 3.</div>
     <div class="alert-act">
       <button type="button" class="al-btn" data-action="view-compare">Compare ${compareCount}</button>
       <button type="button" class="al-btn" data-action="view-warnings">${warningCount} Warnings</button>
@@ -100,24 +100,35 @@ export function renderFilterToolbar(state, facets, compareCount, warningCount, m
     </button>`;
 }
 
-export function renderResultsMeta(state, visibleCount, totalCount) {
+export function renderResultsMeta(state, summary) {
   const chips = [];
   if (state.q) chips.push(`Query: "${state.q}"`);
   if (state.category !== 'all') chips.push(state.category);
   if (state.store !== 'all') chips.push(state.store);
   if (state.minDiscount > 0) chips.push(`${state.minDiscount}%+ off`);
   if (state.verdict !== 'all') chips.push(`Verdict: ${state.verdict}`);
-  const chipHtml = chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('');
-  return `<div><strong>Showing ${visibleCount} of ${totalCount} verified deals</strong></div><div class="chips">${chipHtml}</div>`;
+  const right = chips.length
+    ? chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('')
+    : `<span class="chip c-lo">★ ${summary.allTimeLows} Low</span><span class="chip c-st">✓ ${summary.strongDeals} Strong</span><span class="chip c-rt">~ ${summary.routineSales} Routine</span><span class="chip c-in">⚠ ${summary.inflatedMsrp} Inflated</span>`;
+  return `<div><strong>Showing ${summary.visibleDeals} of ${summary.totalDeals} verified deals</strong></div><div class="chips">${right}</div>`;
 }
 
-export function renderDealCard(deal, compareLookup) {
+export function renderDealCard(deal, compareMap) {
   const verdict = classifyDealVerdict(deal.verdict);
   const pct = computeDiscountPct(deal.salePrice, deal.usualPrice);
   const saved = computeDollarSavings(deal.salePrice, deal.usualPrice);
-  const peerCount = deal.compareGroup ? (compareLookup.get(deal.compareGroup) || 0) : 0;
+  const cmp = deal.compareGroup ? compareMap.get(deal.compareGroup) : null;
   const unit = deal.priceUnit ? `<span>${escapeHtml(deal.priceUnit)}</span>` : '';
   const barWidth = Math.max(6, Math.min(100, pct));
+
+  let cmpPill = '';
+  if (cmp && cmp.count > 1) {
+    const diff = Number((deal.salePrice - cmp.lowestPrice).toFixed(2));
+    const label = diff > 0
+      ? `Compare ${cmp.count} · +${formatUsd(diff)} vs ${cmp.bestStore}`
+      : (cmp.spread > 0 ? `Compare ${cmp.count} · Beats ${cmp.highestStore} by ${formatUsd(cmp.spread)}` : `Compare ${cmp.count} · Matched`);
+    cmpPill = `<button type="button" class="tg cm" data-action="view-compare">${escapeHtml(label)}</button>`;
+  }
 
   return `
     <article class="card ${verdict.cardClass}" data-deal-id="${escapeHtml(deal.id)}">
@@ -136,7 +147,7 @@ export function renderDealCard(deal, compareLookup) {
       <div class="tags">
         <span class="tg">${escapeHtml(deal.category)}</span>
         ${deal.promo ? `<span class="tg pr">${escapeHtml(deal.promo)}</span>` : ''}
-        ${peerCount > 1 ? `<button type="button" class="tg cm" data-action="view-compare">Compare ${peerCount} stores</button>` : ''}
+        ${cmpPill}
       </div>
       <div class="c-ft">
         <div class="chk">
@@ -160,9 +171,9 @@ export function renderEmptyState(state) {
     </div>`;
 }
 
-export function renderDealGrid(deals, compareLookup, state) {
+export function renderDealGrid(deals, compareMap, state) {
   if (!deals.length) return renderEmptyState(state);
-  return deals.map((deal) => renderDealCard(deal, compareLookup)).join('');
+  return deals.map((deal) => renderDealCard(deal, compareMap)).join('');
 }
 
 export function renderDealAuditDrawer(deal, peers) {

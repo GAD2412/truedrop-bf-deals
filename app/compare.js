@@ -19,12 +19,30 @@ export function groupCrossStoreDeals(deals) {
       label: lowest.compareLabel || lowest.product,
       category: lowest.category,
       lowestPrice: lowest.salePrice,
+      highestPrice: highest.salePrice,
+      bestStore: lowest.store,
+      highestStore: highest.store,
       spread: Number((highest.salePrice - lowest.salePrice).toFixed(2)),
       offers: sorted,
     });
   }
   groups.sort((a, b) => b.spread - a.spread || a.label.localeCompare(b.label));
   return groups;
+}
+
+export function buildCompareSummaryMap(groups) {
+  const out = new Map();
+  for (const g of groups) {
+    out.set(g.id, {
+      count: g.offers.length,
+      lowestPrice: g.lowestPrice,
+      highestPrice: g.highestPrice,
+      bestStore: g.bestStore,
+      highestStore: g.highestStore,
+      spread: g.spread,
+    });
+  }
+  return out;
 }
 
 export function findLowestStoreOffer(offers) {

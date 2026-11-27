@@ -1,5 +1,5 @@
 import { CATALOG_META, DEALS } from './deals.js';
-import { groupCrossStoreDeals, renderComparisonMatrix } from './compare.js';
+import { buildCompareSummaryMap, groupCrossStoreDeals, renderComparisonMatrix } from './compare.js';
 import {
   DEFAULT_FILTERS,
   buildFacetOptions,
@@ -33,7 +33,7 @@ export function initDealFinder() {
 
   const facets = buildFacetOptions(DEALS);
   const compareGroups = groupCrossStoreDeals(DEALS);
-  const compareLookup = new Map(compareGroups.map((g) => [g.id, g.offers.length]));
+  const compareMap = buildCompareSummaryMap(compareGroups);
   const byId = new Map(DEALS.map((d) => [d.id, d]));
 
   let state = parseHashState(window.location.hash);
@@ -45,7 +45,7 @@ export function initDealFinder() {
   }
 
   function renderAll(refocusSearch = false) {
-    const visible = sortDeals(filterDeals(DEALS, state), state.sort);
+    const visible = sortDeals(filterDeals(DEALS, state), state.sort, state);
     const summary = summarizeCatalog(DEALS, visible);
     els.summary.innerHTML = renderAuditSummary(summary, CATALOG_META);
 
@@ -82,8 +82,8 @@ export function initDealFinder() {
       els.compare.innerHTML = '';
     }
 
-    els.resultsMeta.innerHTML = renderResultsMeta(state, visible.length, DEALS.length);
-    els.grid.innerHTML = renderDealGrid(visible, compareLookup, state);
+    els.resultsMeta.innerHTML = renderResultsMeta(state, summary);
+    els.grid.innerHTML = renderDealGrid(visible, compareMap, state);
     els.footerMeta.textContent = `${DEALS.length} deals audited · Last checked ${CATALOG_META.lastVerifiedIso}`;
 
     const activeDeal = state.dealId ? byId.get(state.dealId) : null;

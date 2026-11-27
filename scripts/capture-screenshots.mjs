@@ -104,7 +104,7 @@ for (const s of shots) {
   await new Promise((r) => setTimeout(r, 700));
 
   const check = await cdp('Runtime.evaluate', {
-    expression: `JSON.stringify({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, cards: document.querySelectorAll('.deal-card').length, cmp: document.querySelectorAll('.cmp-card').length })`,
+    expression: `JSON.stringify({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, cards: document.querySelectorAll('.card').length, cmp: document.querySelectorAll('.cmp-card').length })`,
     returnByValue: true,
   });
   const metrics = JSON.parse(check.result.value);

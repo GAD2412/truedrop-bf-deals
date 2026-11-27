@@ -47,27 +47,27 @@ export function renderComparisonMatrix(groups, escapeHtml) {
         ? `Lowest · -${pct}%`
         : `+${formatUsd(diff)} more · ${verdict.label}`;
       return `
-        <div class="cmp-row ${isBest ? 'is-best' : ''}">
-          <span class="cmp-store">${escapeHtml(offer.store)}</span>
-          <span class="cmp-price">${formatUsd(offer.salePrice)}</span>
-          <span class="cmp-delta">${escapeHtml(deltaText)}</span>
+        <div class="cmp-row ${isBest ? 'best' : ''}">
+          <span class="cmp-st">${escapeHtml(offer.store)}</span>
+          <span class="cmp-pr">${formatUsd(offer.salePrice)}</span>
+          <span class="cmp-dl">${escapeHtml(deltaText)}</span>
           <a class="cmp-go" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">Shop ↗</a>
         </div>`;
     }).join('');
     return `
       <article class="cmp-card" data-compare-group="${escapeHtml(group.id)}">
         <div class="cmp-top">
-          <h3 class="cmp-title">${escapeHtml(group.label)}</h3>
-          <span class="cmp-spread">${escapeHtml(spreadBadge)}</span>
+          <h3 class="cmp-t">${escapeHtml(group.label)}</h3>
+          <span class="cmp-sp">${escapeHtml(spreadBadge)}</span>
         </div>
         <div class="cmp-rows">${rows}</div>
       </article>`;
   }).join('');
 
   return `
-    <div class="compare-head">
+    <div class="cmp-hd">
       <h2>Side-by-Side Cross-Store Price Compare (${groups.length} matched products)</h2>
-      <p>Identical models checked across multiple retailers so you avoid overpaying at a higher-priced store.</p>
+      <p>Identical models audited across multiple retailers so you avoid overpaying.</p>
     </div>
-    <div class="compare-grid">${cards}</div>`;
+    <div class="cmp-grid">${cards}</div>`;
 }

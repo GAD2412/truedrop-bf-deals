@@ -11,6 +11,7 @@ import {
 } from './filters.js';
 import {
   escapeHtml,
+  renderAuditAlert,
   renderAuditSummary,
   renderDealAuditDrawer,
   renderDealGrid,
@@ -22,6 +23,7 @@ export function initDealFinder() {
   const els = {
     summary: document.getElementById('audit-summary'),
     filterBar: document.getElementById('filter-bar'),
+    alert: document.getElementById('audit-alert'),
     compare: document.getElementById('compare-section'),
     resultsMeta: document.getElementById('results-meta'),
     grid: document.getElementById('deal-grid'),
@@ -35,12 +37,11 @@ export function initDealFinder() {
   const byId = new Map(DEALS.map((d) => [d.id, d]));
 
   let state = parseHashState(window.location.hash);
+  let mobileFiltersOpen = false;
 
   function syncHash() {
     const next = serializeHashState(state);
-    if (window.location.hash !== next) {
-      history.replaceState(null, '', next);
-    }
+    if (window.location.hash !== next) history.replaceState(null, '', next);
   }
 
   function renderAll(refocusSearch = false) {
@@ -52,13 +53,18 @@ export function initDealFinder() {
       ? document.activeElement.selectionStart
       : null;
 
-    els.filterBar.innerHTML = renderFilterToolbar(state, facets, compareGroups.length, summary.warnings);
+    els.filterBar.innerHTML = renderFilterToolbar(state, facets, compareGroups.length, summary.warnings, mobileFiltersOpen);
     if (activeSearchPos !== null) {
       const inp = document.getElementById('f-search');
       if (inp) {
         inp.focus();
         inp.setSelectionRange(activeSearchPos, activeSearchPos);
       }
+    }
+
+    els.alert.hidden = state.view === 'compare' || state.verdict === 'warnings';
+    if (!els.alert.hidden) {
+      els.alert.innerHTML = renderAuditAlert(compareGroups.length, summary.warnings);
     }
 
     if (state.view === 'compare') {
@@ -100,9 +106,7 @@ export function initDealFinder() {
   }
 
   els.filterBar.addEventListener('input', (e) => {
-    if (e.target.id === 'f-search') {
-      updateState({ q: e.target.value }, true);
-    }
+    if (e.target.id === 'f-search') updateState({ q: e.target.value }, true);
   });
 
   els.filterBar.addEventListener('change', (e) => {
@@ -127,6 +131,7 @@ export function initDealFinder() {
     else if (action === 'view-warnings') updateState({ view: 'deals', verdict: 'warnings' });
     else if (action === 'open-audit') updateState({ dealId: btn.dataset.id });
     else if (action === 'close-audit') updateState({ dealId: null });
+    else if (action === 'toggle-mobile-filters') { mobileFiltersOpen = !mobileFiltersOpen; renderAll(); }
   });
 
   document.addEventListener('keydown', (e) => {

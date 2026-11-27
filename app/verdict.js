@@ -50,11 +50,11 @@ export function scoreDealAuthenticity(deal) {
   const meta = classifyDealVerdict(deal.verdict);
   const pct = computeDiscountPct(deal.salePrice, deal.usualPrice);
   const saved = computeDollarSavings(deal.salePrice, deal.usualPrice);
-  const dollarBonus = Math.min(25, Math.log10(saved + 1) * 9);
-  const crossStoreBonus = deal.compareGroup ? 6 : 0;
+  const dollarBonus = Math.min(34, Math.log10(saved + 1) * 12);
+  const crossStoreBonus = deal.compareGroup && deal.store !== 'Walmart' ? 16 : (deal.compareGroup ? 9 : 0);
   if (deal.verdict === 'inflated-msrp') return 15 + Math.min(10, pct * 0.15);
   if (deal.verdict === 'routine-sale') return 35 + Math.min(20, pct * 0.5);
-  return Number((meta.rankWeight * 25 + pct * 0.65 + dollarBonus + crossStoreBonus).toFixed(2));
+  return Number((meta.rankWeight * 25 + pct * 0.55 + dollarBonus + crossStoreBonus).toFixed(2));
 }
 
 export function formatUsd(amount) {

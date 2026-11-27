@@ -1,43 +1,37 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TrueDrop — Verified Black Friday &amp; Cyber Monday Deal Finder</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrueDrop — Verified Black Friday &amp; Cyber Monday Deal Finder</title>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header id="app-header" class="site-header">
-    <div class="wrap header-inner">
-      <div class="brand-block">
-        <a href="#/" class="brand-mark" id="brand-home">
-          <span class="brand-dot" aria-hidden="true"></span>
-          <span class="brand-name">TrueDrop</span>
-        </a>
-        <p class="brand-sub">Verified Black Friday &amp; Cyber Monday Price Audit</p>
-      </div>
-      <div id="audit-summary" class="summary-strip" aria-label="Catalog audit metrics"></div>
+<header id="app-header" class="site-header">
+  <div class="wrap hdr">
+    <div class="brand">
+      <a href="#/" class="logo" id="brand-home"><span class="dot" aria-hidden="true"></span>TrueDrop</a>
+      <p class="sub">Verified Black Friday &amp; Cyber Monday Price Audit</p>
     </div>
-  </header>
-
-  <main id="app-main" class="wrap main-shell">
-    <section id="filter-bar" class="filter-panel" aria-label="Search and filters"></section>
-    <section id="compare-section" class="compare-panel" aria-label="Cross-store price comparison" hidden></section>
-    <section id="deals-section" aria-label="Verified deals">
-      <div id="results-meta" class="results-meta"></div>
-      <div id="deal-grid" class="deal-grid"></div>
-    </section>
-  </main>
-
-  <aside id="audit-drawer" class="drawer-backdrop" aria-modal="true" role="dialog" aria-label="Deal price audit" hidden></aside>
-
-  <footer id="app-footer" class="site-footer">
-    <div class="wrap footer-inner">
-      <p>TrueDrop audits live Black Friday &amp; Cyber Monday listings across major retailers. Prices and stock can change at the store.</p>
-      <p id="footer-meta"></p>
-    </div>
-  </footer>
-
-  <script type="module">import('./main.js');</script>
+    <div id="audit-summary" class="stats" aria-label="Catalog audit metrics"></div>
+  </div>
+</header>
+<main id="app-main" class="wrap main">
+  <section id="filter-bar" class="panel" aria-label="Search and filters"></section>
+  <div id="audit-alert" class="alert" role="status"></div>
+  <section id="compare-section" class="panel cmp-sec" aria-label="Cross-store comparison" hidden></section>
+  <section id="deals-section" aria-label="Verified deals">
+    <div id="results-meta" class="meta"></div>
+    <div id="deal-grid" class="grid"></div>
+  </section>
+</main>
+<aside id="audit-drawer" class="backdrop" aria-modal="true" role="dialog" aria-label="Deal price audit" hidden></aside>
+<footer id="app-footer" class="ftr">
+  <div class="wrap ftr-in">
+    <p>TrueDrop audits live Black Friday &amp; Cyber Monday deals across major retailers.</p>
+    <p id="footer-meta"></p>
+  </div>
+</footer>
+<script type="module">import('./main.js');</script>
 </body>
 </html>

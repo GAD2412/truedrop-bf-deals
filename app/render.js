@@ -26,11 +26,11 @@ export function renderAuditSummary(summary, catalogMeta) {
 export function renderAuditAlert(compareCount, warningCount) {
   return `
     <div class="alb ok">
-      <span><strong>Top Spreads:</strong> MacBook Air M5 -$299 vs B&amp;H · Ninja Crispi -$61 at Walmart</span>
+      <span><strong>Top Spreads:</strong> MacBook Air M5 -$299 vs B&amp;H · PS5 Pro -$30 at PS Direct</span>
       <button type="button" class="abtn" data-action="view-compare">Compare ${compareCount}</button>
     </div>
     <div class="alb ng">
-      <span><strong>Fake MSRP Caught:</strong> Target Beats Studio Pro ($349.99 vs $299.99 street)</span>
+      <span><strong>Price-Hike Traps:</strong> DDR5 RAM $448 vs $109 pre-crisis · Beats Fake MSRP</span>
       <button type="button" class="abtn" data-action="view-warnings">${warningCount} Warnings</button>
     </div>`;
 }
@@ -130,7 +130,11 @@ export function renderDealCard(deal, compareMap) {
     const diff = Number((deal.salePrice - cmp.lowestPrice).toFixed(2));
     const label = diff > 0
       ? `Compare ${cmp.count} · +${formatUsd(diff)} vs ${cmp.bestStore}`
-      : (cmp.spread > 0 ? `Compare ${cmp.count} · Beats ${cmp.highestStore} by ${formatUsd(cmp.spread)}` : `Compare ${cmp.count} · Matched`);
+      : (cmp.spread > 0
+        ? (cmp.highestStore === deal.store
+          ? `Compare ${cmp.count} · Lowest by ${formatUsd(cmp.spread)}`
+          : `Compare ${cmp.count} · Beats ${cmp.highestStore} by ${formatUsd(cmp.spread)}`)
+        : `Compare ${cmp.count} · Matched`);
     cmpPill = `<button type="button" class="tag cm" data-action="view-compare">${escapeHtml(label)}</button>`;
   }
 

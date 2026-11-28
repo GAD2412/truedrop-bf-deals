@@ -19,7 +19,51 @@ import {
   renderResultsMeta,
 } from './render.js';
 
-export function initDealFinder() {
+function loadStylesheet(href) {
+  return new Promise((resolve) => {
+    const existing = document.querySelector(`link[href="${href}"]`);
+    if (existing) { resolve(); return; }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+    setTimeout(resolve, 600);
+  });
+}
+
+function mountShell() {
+  const root = document.getElementById('app');
+  if (!root || document.getElementById('deal-grid')) return;
+  root.innerHTML = `
+<header id="app-header" class="hd">
+  <div class="w hdr">
+    <div class="br">
+      <a href="#/" class="lg" id="brand-home"><span class="dt" aria-hidden="true"></span>TrueDrop</a>
+      <p class="sb">Live-Audited Black Friday &amp; Cyber Monday Deals</p>
+    </div>
+    <div id="audit-summary" class="st" aria-label="Catalog audit metrics"></div>
+  </div>
+</header>
+<main id="app-main" class="w mn">
+  <section id="filter-bar" class="pn" aria-label="Search and filters"></section>
+  <div id="audit-alert" class="al" role="status"></div>
+  <section id="compare-section" class="pn cs" aria-label="Cross-store comparison" hidden></section>
+  <section id="deals-section" aria-label="Verified deals">
+    <div id="results-meta" class="mt"></div>
+    <div id="deal-grid" class="gd"></div>
+  </section>
+</main>
+<aside id="audit-drawer" class="bd" aria-modal="true" role="dialog" aria-label="Deal price audit" hidden></aside>
+<footer id="app-footer" class="ft">
+  <div class="w fti"><p>TrueDrop verifies live Black Friday &amp; Cyber Monday listings across 27 major retailers.</p><p id="footer-meta"></p></div>
+</footer>`;
+}
+
+export async function initDealFinder() {
+  await loadStylesheet('./style.css');
+  mountShell();
   const els = {
     summary: document.getElementById('audit-summary'),
     filterBar: document.getElementById('filter-bar'),

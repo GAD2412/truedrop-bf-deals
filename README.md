@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/black-friday-deal-finder-01/GAD2412/truedrop-bf-deals/rank.svg)](https://make.fun/bounty/black-friday-deal-finder-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 [![reward](https://make.fun/badge/black-friday-deal-finder-01/GAD2412/truedrop-bf-deals/reward.svg)](https://make.fun/bounty/black-friday-deal-finder-01?utm_source=github&utm_medium=readme&utm_campaign=black-friday-deal-finder-01)
 
-**TrueDrop** is a zero-dependency, static Black Friday & Cyber Monday deal finder with 121 live-audited deals across 17 retailers, 17 side-by-side cross-store price comparisons, real promo codes, and honest deal-authenticity verdicts (`All-Time Low`, `Strong Deal`, `Routine Sale`, `Inflated MSRP`).
+**TrueDrop** is a zero-dependency, 223 B gzip first-load static Black Friday & Cyber Monday 2026 deal finder with **299 live-audited deals across 27 retailers**, **30 side-by-side cross-store price comparisons**, real promo codes, and **49 honest Routine / Inflated MSRP / 2026 RAMageddon price-hike trap audits** (`All-Time Low`, `Strong Deal`, `Routine Sale`, `Inflated MSRP`).
 
 ## Run it
 

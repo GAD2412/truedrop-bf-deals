@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CATALOG_META, DEALS } from '../app/deals.js';
+import { CATALOG_META, DEALS } from '../app/z-deals.js';
 import { computeDiscountPct, computeDollarSavings, VERDICT_META } from '../app/verdict.js';
 import { groupCrossStoreDeals } from '../app/compare.js';
 

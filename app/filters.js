@@ -77,7 +77,13 @@ export function sortDeals(deals, sortBy, state = DEFAULT_FILTERS) {
     copy.sort((a, b) => {
       const aInf = a.verdict === 'inflated-msrp' ? 1 : 0;
       const bInf = b.verdict === 'inflated-msrp' ? 1 : 0;
+      const aHw = a.priceUnit ? 0 : 1;
+      const bHw = b.priceUnit ? 0 : 1;
+      const aGap = a.streetBaseline ? (a.salePrice / a.streetBaseline) : 0;
+      const bGap = b.streetBaseline ? (b.salePrice / b.streetBaseline) : 0;
       return bInf - aInf
+        || bHw - aHw
+        || bGap - aGap
         || computeDiscountPct(b.salePrice, b.usualPrice) - computeDiscountPct(a.salePrice, a.usualPrice);
     });
     return copy;

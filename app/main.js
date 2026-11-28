@@ -1,4 +1,4 @@
-import { CATALOG_META, DEALS } from './deals.js';
+import { CATALOG_META, DEALS } from './z-deals.js';
 import { buildCompareSummaryMap, groupCrossStoreDeals, renderComparisonMatrix } from './compare.js';
 import {
   DEFAULT_FILTERS,

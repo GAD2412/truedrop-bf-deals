@@ -3,7 +3,7 @@ export const VERDICT_META = {
     label: 'All-Time Low',
     icon: '★',
     rankWeight: 4,
-    cssClass: 'v-all-time-low',
+    cssClass: 'lo',
     cardClass: 'is-low',
     summary: 'Matches or beats the lowest verified street price tracked.',
   },
@@ -11,7 +11,7 @@ export const VERDICT_META = {
     label: 'Strong Deal',
     icon: '✓',
     rankWeight: 3,
-    cssClass: 'v-strong-deal',
+    cssClass: 'sg',
     cardClass: '',
     summary: 'Genuine Black Friday cut below normal everyday selling price.',
   },
@@ -19,7 +19,7 @@ export const VERDICT_META = {
     label: 'Routine Sale',
     icon: '~',
     rankWeight: 2,
-    cssClass: 'v-routine-sale',
+    cssClass: 'rt',
     cardClass: '',
     summary: 'Modest markdown or beaten by another retailer today.',
   },
@@ -27,7 +27,7 @@ export const VERDICT_META = {
     label: 'Inflated MSRP',
     icon: '⚠',
     rankWeight: 1,
-    cssClass: 'v-inflated-msrp',
+    cssClass: 'inf',
     cardClass: 'is-inflated',
     summary: 'List price is higher than typical street pricing; check real savings.',
   },
@@ -50,11 +50,13 @@ export function scoreDealAuthenticity(deal) {
   const meta = classifyDealVerdict(deal.verdict);
   const pct = computeDiscountPct(deal.salePrice, deal.usualPrice);
   const saved = computeDollarSavings(deal.salePrice, deal.usualPrice);
-  const dollarBonus = Math.min(34, Math.log10(saved + 1) * 12);
-  const crossStoreBonus = deal.compareGroup && deal.store !== 'Walmart' ? 16 : (deal.compareGroup ? 9 : 0);
+  const dollarBonus = Math.min(48, Math.log10(saved + 1) * 18);
+  const promoCodeBonus = deal.promoCode ? 26 : 0;
+  const crossStoreBonus = deal.compareGroup ? 16 : 0;
+  const subPenalty = deal.priceUnit ? -12 : 0;
   if (deal.verdict === 'inflated-msrp') return 15 + Math.min(10, pct * 0.15);
   if (deal.verdict === 'routine-sale') return 35 + Math.min(20, pct * 0.5);
-  return Number((meta.rankWeight * 25 + pct * 0.55 + dollarBonus + crossStoreBonus).toFixed(2));
+  return Number((meta.rankWeight * 24 + pct * 0.35 + dollarBonus + crossStoreBonus + promoCodeBonus + subPenalty).toFixed(2));
 }
 
 export function formatUsd(amount) {

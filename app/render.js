@@ -16,19 +16,22 @@ export function escapeHtml(value) {
 
 export function renderAuditSummary(summary, catalogMeta) {
   return `
-    <div class="stat"><b>${summary.totalDeals}</b><span>Verified Deals</span></div>
-    <div class="stat"><b>${summary.storeCount}</b><span>Retailers</span></div>
-    <div class="stat lo"><b>${summary.allTimeLows}</b><span>All-Time Lows</span></div>
-    <div class="stat wn"><b>${summary.warnings}</b><span>Routine / Inflated</span></div>
-    <div class="stat"><b>${escapeHtml(catalogMeta.lastVerifiedShort)}</b><span>Last Audited</span></div>`;
+    <div class="sp"><b>${summary.totalDeals}</b><span>Verified Deals</span></div>
+    <div class="sp"><b>${summary.storeCount}</b><span>Retailers</span></div>
+    <div class="sp hi"><b>${summary.allTimeLows}</b><span>All-Time Lows</span></div>
+    <div class="sp wn"><b>${summary.warnings}</b><span>Routine / Inflated</span></div>
+    <div class="sp"><b>${escapeHtml(catalogMeta.lastVerifiedShort)}</b><span>Re-Audited</span></div>`;
 }
 
 export function renderAuditAlert(compareCount, warningCount) {
   return `
-    <div><strong>Audit Alert:</strong> Amazon beats B&amp;H by $299 on MacBook Air M5 · Walmart beats Amazon by $61 on Ninja Crispi · Target +$31 on AirPods Pro 3.</div>
-    <div class="alert-act">
-      <button type="button" class="al-btn" data-action="view-compare">Compare ${compareCount}</button>
-      <button type="button" class="al-btn" data-action="view-warnings">${warningCount} Warnings</button>
+    <div class="alb ok">
+      <span><strong>Top Spreads:</strong> MacBook Air M5 -$299 vs B&amp;H · Ninja Crispi -$61 at Walmart</span>
+      <button type="button" class="abtn" data-action="view-compare">Compare ${compareCount}</button>
+    </div>
+    <div class="alb ng">
+      <span><strong>Fake MSRP Caught:</strong> Target Beats Studio Pro ($349.99 vs $299.99 street)</span>
+      <button type="button" class="abtn" data-action="view-warnings">${warningCount} Warnings</button>
     </div>`;
 }
 
@@ -42,28 +45,28 @@ export function renderFilterToolbar(state, facets, compareCount, warningCount, m
   const isWarningsTab = state.view === 'deals' && state.verdict === 'warnings';
 
   return `
-    <div class="tabs">
-      <div class="tab-grp" role="tablist" aria-label="Deal views">
-        <button type="button" class="tab ${state.view === 'deals' && !isWarningsTab ? 'on' : ''}" data-action="view-deals">All Verified Deals</button>
-        <button type="button" class="tab ${state.view === 'compare' ? 'on' : ''}" data-action="view-compare">Cross-Store Compare (${compareCount})</button>
-        <button type="button" class="tab ${isWarningsTab ? 'on' : ''}" data-action="view-warnings">Routine &amp; Inflated Audit (${warningCount})</button>
+    <div class="tb">
+      <div class="tg" role="tablist" aria-label="Deal views">
+        <button type="button" class="tbtn ${state.view === 'deals' && !isWarningsTab ? 'on' : ''}" data-action="view-deals">All Verified Deals</button>
+        <button type="button" class="tbtn ${state.view === 'compare' ? 'on' : ''}" data-action="view-compare">Cross-Store Compare (${compareCount})</button>
+        <button type="button" class="tbtn ${isWarningsTab ? 'on' : ''}" data-action="view-warnings">Routine &amp; Inflated Audit (${warningCount})</button>
       </div>
       <button type="button" class="rst" data-action="reset-filters">Reset filters</button>
     </div>
-    <div class="ctl-row ${mobileFiltersOpen ? '' : 'is-collapsed'}">
-      <div class="fld">
+    <div class="ct ${mobileFiltersOpen ? '' : 'col'}">
+      <div class="fd">
         <label for="f-search">Search deals</label>
         <input id="f-search" type="search" value="${escapeHtml(state.q)}" placeholder="Product, brand, store, code...">
       </div>
-      <div class="fld">
+      <div class="fd">
         <label for="f-category">Category</label>
         <select id="f-category"><option value="all">All categories</option>${catOptions}</select>
       </div>
-      <div class="fld">
+      <div class="fd">
         <label for="f-store">Store</label>
         <select id="f-store"><option value="all">All stores</option>${storeOptions}</select>
       </div>
-      <div class="fld">
+      <div class="fd">
         <label for="f-discount">Min discount</label>
         <select id="f-discount">
           <option value="0" ${state.minDiscount === 0 ? 'selected' : ''}>Any % off</option>
@@ -73,7 +76,7 @@ export function renderFilterToolbar(state, facets, compareCount, warningCount, m
           <option value="50" ${state.minDiscount === 50 ? 'selected' : ''}>50%+ off</option>
         </select>
       </div>
-      <div class="fld">
+      <div class="fd">
         <label for="f-verdict">Deal signal</label>
         <select id="f-verdict">
           <option value="all" ${state.verdict === 'all' ? 'selected' : ''}>All verdicts</option>
@@ -84,7 +87,7 @@ export function renderFilterToolbar(state, facets, compareCount, warningCount, m
           <option value="warnings" ${state.verdict === 'warnings' ? 'selected' : ''}>⚠ Routine + Inflated</option>
         </select>
       </div>
-      <div class="fld">
+      <div class="fd">
         <label for="f-sort">Sort by</label>
         <select id="f-sort">
           <option value="best-value" ${state.sort === 'best-value' ? 'selected' : ''}>Best Verified Value</option>
@@ -94,7 +97,7 @@ export function renderFilterToolbar(state, facets, compareCount, warningCount, m
         </select>
       </div>
     </div>
-    <button type="button" class="mob-tog" data-action="toggle-mobile-filters">
+    <button type="button" class="mtog" data-action="toggle-mobile-filters">
       <span>Filter &amp; Sort (Category, Store, % Off)</span>
       <span>${mobileFiltersOpen ? 'Hide ▲' : 'Show ▼'}</span>
     </button>`;
@@ -108,9 +111,9 @@ export function renderResultsMeta(state, summary) {
   if (state.minDiscount > 0) chips.push(`${state.minDiscount}%+ off`);
   if (state.verdict !== 'all') chips.push(`Verdict: ${state.verdict}`);
   const right = chips.length
-    ? chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('')
-    : `<span class="chip c-lo">★ ${summary.allTimeLows} Low</span><span class="chip c-st">✓ ${summary.strongDeals} Strong</span><span class="chip c-rt">~ ${summary.routineSales} Routine</span><span class="chip c-in">⚠ ${summary.inflatedMsrp} Inflated</span>`;
-  return `<div><strong>Showing ${summary.visibleDeals} of ${summary.totalDeals} verified deals</strong></div><div class="chips">${right}</div>`;
+    ? chips.map((c) => `<span class="cp">${escapeHtml(c)}</span>`).join('')
+    : `<span class="cp lo">★ ${summary.allTimeLows} Low</span><span class="cp sg">✓ ${summary.strongDeals} Strong</span><span class="cp rt">~ ${summary.routineSales} Routine</span><span class="cp inf">⚠ ${summary.inflatedMsrp} Inflated</span>`;
+  return `<div><strong>Showing ${summary.visibleDeals} of ${summary.totalDeals} verified deals</strong></div><div class="ch">${right}</div>`;
 }
 
 export function renderDealCard(deal, compareMap) {
@@ -120,6 +123,7 @@ export function renderDealCard(deal, compareMap) {
   const cmp = deal.compareGroup ? compareMap.get(deal.compareGroup) : null;
   const unit = deal.priceUnit ? `<span>${escapeHtml(deal.priceUnit)}</span>` : '';
   const barWidth = Math.max(6, Math.min(100, pct));
+  const offClass = deal.verdict === 'inflated-msrp' ? 'inf' : 'lo';
 
   let cmpPill = '';
   if (cmp && cmp.count > 1) {
@@ -127,34 +131,35 @@ export function renderDealCard(deal, compareMap) {
     const label = diff > 0
       ? `Compare ${cmp.count} · +${formatUsd(diff)} vs ${cmp.bestStore}`
       : (cmp.spread > 0 ? `Compare ${cmp.count} · Beats ${cmp.highestStore} by ${formatUsd(cmp.spread)}` : `Compare ${cmp.count} · Matched`);
-    cmpPill = `<button type="button" class="tg cm" data-action="view-compare">${escapeHtml(label)}</button>`;
+    cmpPill = `<button type="button" class="tag cm" data-action="view-compare">${escapeHtml(label)}</button>`;
   }
 
   return `
-    <article class="card ${verdict.cardClass}" data-deal-id="${escapeHtml(deal.id)}">
-      <div class="c-top">
+    <article class="cd ${verdict.cardClass}" data-deal-id="${escapeHtml(deal.id)}">
+      <div class="top">
         <span class="vp ${verdict.cssClass}">${verdict.icon} ${escapeHtml(verdict.label)}</span>
-        <span class="st-tag">${escapeHtml(deal.store)}</span>
+        <span class="stg">${escapeHtml(deal.store)}</span>
       </div>
-      <h3 class="c-ttl">${escapeHtml(deal.product)}</h3>
-      <div class="pr-row">
-        <span class="sale">${formatUsd(deal.salePrice)}${unit}</span>
-        <span class="was">${formatUsd(deal.usualPrice)}${unit}</span>
-        <span class="off">-${pct}% · Save ${formatUsd(saved)}</span>
+      <h3 class="ttl">${escapeHtml(deal.product)}</h3>
+      <div class="pr">
+        <span class="sl">${formatUsd(deal.salePrice)}${unit}</span>
+        <span class="ws">${formatUsd(deal.usualPrice)}${unit}</span>
+        <span class="of ${offClass}">-${pct}% · Save ${formatUsd(saved)}</span>
       </div>
       <div class="bar" aria-hidden="true"><i style="width:${barWidth}%"></i></div>
       <p class="ev">${escapeHtml(deal.evidence)}</p>
-      <div class="tags">
-        <span class="tg">${escapeHtml(deal.category)}</span>
-        ${deal.promo ? `<span class="tg pr">${escapeHtml(deal.promo)}</span>` : ''}
+      <div class="tgs">
+        <span class="tag">${escapeHtml(deal.category)}</span>
+        ${deal.promoCode ? `<span class="tag co">CODE: ${escapeHtml(deal.promoCode)}</span>` : ''}
+        ${deal.promo ? `<span class="tag pm">${escapeHtml(deal.promo)}</span>` : ''}
         ${cmpPill}
       </div>
-      <div class="c-ft">
+      <div class="cft">
         <div class="chk">
           <div>Checked ${escapeHtml(formatCheckTime(deal.checkedAt))}</div>
           <div>Source: ${escapeHtml(deal.sourceName)}</div>
         </div>
-        <div class="acts">
+        <div class="act">
           <button type="button" class="aud" data-action="open-audit" data-id="${escapeHtml(deal.id)}">Audit</button>
           <a class="cta" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(deal.store)} ↗</a>
         </div>
@@ -164,10 +169,10 @@ export function renderDealCard(deal, compareMap) {
 
 export function renderEmptyState(state) {
   return `
-    <div class="empty">
+    <div class="emp">
       <h3>No verified deals match those filters</h3>
       <p>Try lowering the minimum discount or clearing "${escapeHtml(state.q || state.category)}".</p>
-      <button type="button" class="tab on" data-action="reset-filters">Reset all filters</button>
+      <button type="button" class="tbtn on" data-action="reset-filters">Reset all filters</button>
     </div>`;
 }
 
@@ -182,19 +187,33 @@ export function renderDealAuditDrawer(deal, peers) {
   const saved = computeDollarSavings(deal.salePrice, deal.usualPrice);
   const unit = deal.priceUnit || '';
   const minPeerPrice = peers.length ? Math.min(...peers.map((p) => p.salePrice)) : deal.salePrice;
+  const maxRef = Math.max(deal.usualPrice, deal.streetBaseline || 0, deal.salePrice);
+  const scale = (v) => Math.max(6, Math.round((v / maxRef) * 100));
+
+  const truthRows = [
+    `<div class="trr"><span>Claimed Usual</span><div class="tk"><i style="width:${scale(deal.usualPrice)}%;background:#9ca3af"></i></div><strong>${formatUsd(deal.usualPrice)}</strong></div>`,
+    deal.streetBaseline
+      ? `<div class="trr"><span>Typical Street</span><div class="tk"><i style="width:${scale(deal.streetBaseline)}%;background:#f59e0b"></i></div><strong>${formatUsd(deal.streetBaseline)}</strong></div>`
+      : '',
+    `<div class="trr"><span>${escapeHtml(deal.store)} Price</span><div class="tk"><i style="width:${scale(deal.salePrice)}%;background:${deal.verdict === 'inflated-msrp' ? '#dc2626' : '#059669'}"></i></div><strong>${formatUsd(deal.salePrice)}</strong></div>`,
+    minPeerPrice < deal.salePrice
+      ? `<div class="trr"><span>Best Store Price</span><div class="tk"><i style="width:${scale(minPeerPrice)}%;background:#059669"></i></div><strong>${formatUsd(minPeerPrice)}</strong></div>`
+      : '',
+  ].filter(Boolean).join('');
+
   const peerHtml = peers.length > 1
     ? `<div>
          <strong>Same product at other verified stores:</strong>
-         <div class="cmp-rows" style="margin-top:6px">
+         <div class="crws" style="margin-top:6px">
            ${peers.map((p) => {
              const isLowest = p.salePrice === minPeerPrice;
              const isCurrent = p.id === deal.id;
              return `
-             <div class="cmp-row ${isLowest ? 'best' : ''}">
-               <span class="cmp-st">${escapeHtml(p.store)}${isCurrent ? ' (viewing)' : ''}</span>
-               <span class="cmp-pr">${formatUsd(p.salePrice)}</span>
-               <span class="cmp-dl">${escapeHtml(isLowest ? 'Lowest · ' : '')}${escapeHtml(classifyDealVerdict(p.verdict).label)}</span>
-               <a class="cmp-go" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+             <div class="cr ${isLowest ? 'best' : ''}">
+               <span><strong>${escapeHtml(p.store)}</strong>${isCurrent ? ' (viewing)' : ''}</span>
+               <b>${formatUsd(p.salePrice)}</b>
+               <span class="cdl">${escapeHtml(isLowest ? 'Lowest · ' : '')}${escapeHtml(classifyDealVerdict(p.verdict).label)}</span>
+               <a class="cgo" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
              </div>`;
            }).join('')}
          </div>
@@ -202,22 +221,23 @@ export function renderDealAuditDrawer(deal, peers) {
     : '';
 
   return `
-    <div class="drawer">
-      <div class="dr-top">
+    <div class="dr">
+      <div class="drt">
         <span class="vp ${verdict.cssClass}">${verdict.icon} ${escapeHtml(verdict.label)}</span>
         <button type="button" class="aud" data-action="close-audit">Close ✕</button>
       </div>
       <h2 style="margin:0;font-size:18px;line-height:1.25">${escapeHtml(deal.product)}</h2>
-      <div class="math">
+      <div class="mth">
         <div><span>Sale Price</span><strong>${formatUsd(deal.salePrice)}${escapeHtml(unit)}</strong></div>
         <div><span>Usual Price</span><strong>${formatUsd(deal.usualPrice)}${escapeHtml(unit)}</strong></div>
         <div><span>Verified Drop</span><strong>-${pct}% (${formatUsd(saved)})</strong></div>
       </div>
+      <div class="trb"><strong>Price-Truth Breakdown</strong>${truthRows}</div>
       <dl class="dl">
         <dt>Why this verdict</dt><dd>${escapeHtml(deal.evidence)} ${escapeHtml(verdict.summary)}</dd>
         <dt>Store</dt><dd>${escapeHtml(deal.store)}</dd>
         <dt>Category</dt><dd>${escapeHtml(deal.category)}</dd>
-        <dt>Conditions</dt><dd>${escapeHtml(deal.promo || 'Direct store markdown; no promo code required.')}</dd>
+        <dt>Promo / Terms</dt><dd>${deal.promoCode ? `<strong>Code ${escapeHtml(deal.promoCode)}</strong> — ` : ''}${escapeHtml(deal.promo || 'Direct store markdown; no promo code required.')}</dd>
         <dt>Price Checked</dt><dd>${escapeHtml(formatCheckTime(deal.checkedAt))} (${escapeHtml(deal.checkedAt)})</dd>
         <dt>Audit Source</dt><dd><a href="${escapeHtml(deal.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(deal.sourceName)} ↗</a></dd>
       </dl>

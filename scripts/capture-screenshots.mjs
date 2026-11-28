@@ -86,10 +86,10 @@ await cdp('Page.enable');
 await cdp('Runtime.enable');
 
 const shots = [
-  { file: '01-cover.png', hash: '#/', width: 1280, height: 800, mobile: false },
-  { file: '02-filters-compare.png', hash: '#/compare?cat=Laptops+%26+PC&min=20', width: 1280, height: 800, mobile: false },
-  { file: '03-verdict-audit.png', hash: '#/?verdict=warnings&deal=beats-studio-pro-tgt', width: 1280, height: 800, mobile: false },
-  { file: '04-mobile.png', hash: '#/', width: 390, height: 844, mobile: true },
+  { file: '01-cover.jpg', hash: '#/', width: 1280, height: 800, mobile: false },
+  { file: '02-filters-compare.jpg', hash: '#/compare?min=20', width: 1280, height: 800, mobile: false },
+  { file: '03-verdict-audit.jpg', hash: '#/?verdict=warnings&deal=beats-studio-pro-tgt', width: 1280, height: 800, mobile: false },
+  { file: '04-mobile.jpg', hash: '#/', width: 390, height: 844, mobile: true },
 ];
 
 for (const s of shots) {
@@ -104,7 +104,7 @@ for (const s of shots) {
   await new Promise((r) => setTimeout(r, 700));
 
   const check = await cdp('Runtime.evaluate', {
-    expression: `JSON.stringify({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, cards: document.querySelectorAll('.card').length, cmp: document.querySelectorAll('.cmp-card').length })`,
+    expression: `JSON.stringify({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, cards: document.querySelectorAll('.cd').length, cmp: document.querySelectorAll('.cc').length })`,
     returnByValue: true,
   });
   const metrics = JSON.parse(check.result.value);
@@ -112,7 +112,7 @@ for (const s of shots) {
     throw new Error(`Horizontal overflow on ${s.file}: scrollWidth=${metrics.sw} > ${s.width}`);
   }
 
-  const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+  const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
   const outPath = join(SHOTS_DIR, s.file);
   writeFileSync(outPath, Buffer.from(data, 'base64'));
   const bytes = statSync(outPath).size;

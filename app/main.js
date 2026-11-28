@@ -76,7 +76,8 @@ export function initDealFinder() {
         return true;
       });
       els.compare.hidden = false;
-      els.compare.innerHTML = renderComparisonMatrix(filteredGroups, escapeHtml);
+      const cap = state.minDiscount > 0 ? 4 : 0;
+      els.compare.innerHTML = renderComparisonMatrix(filteredGroups, escapeHtml, cap);
     } else {
       els.compare.hidden = true;
       els.compare.innerHTML = '';

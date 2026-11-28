@@ -26,8 +26,19 @@ export function groupCrossStoreDeals(deals) {
       offers: sorted,
     });
   }
-  groups.sort((a, b) => b.spread - a.spread || a.label.localeCompare(b.label));
-  return groups;
+  groups.sort((a, b) => b.spread - a.spread || b.offers.length - a.offers.length || a.label.localeCompare(b.label));
+  // Interleave top 4 across distinct categories so the comparison showcase spans multiple product types
+  const top = [];
+  const seenCats = new Set();
+  const seenIds = new Set();
+  for (const g of groups) {
+    if (top.length < 4 && !seenCats.has(g.category)) {
+      top.push(g);
+      seenCats.add(g.category);
+      seenIds.add(g.id);
+    }
+  }
+  return [...top, ...groups.filter((g) => !seenIds.has(g.id))];
 }
 
 export function buildCompareSummaryMap(groups) {
@@ -50,12 +61,13 @@ export function findLowestStoreOffer(offers) {
   return offers.reduce((best, cur) => (cur.salePrice < best.salePrice ? cur : best), offers[0]);
 }
 
-export function renderComparisonMatrix(groups, escapeHtml) {
+export function renderComparisonMatrix(groups, escapeHtml, maxVisible = 0) {
   if (!groups.length) return '';
-  const cards = groups.map((group) => {
+  const shown = maxVisible > 0 ? groups.slice(0, maxVisible) : groups;
+  const cards = shown.map((group) => {
     const spreadBadge = group.spread > 0
-      ? `Save up to ${formatUsd(group.spread)} by picking store`
-      : 'Exact price match across stores';
+      ? `Save up to ${formatUsd(group.spread)}`
+      : 'Exact price match';
     const rows = group.offers.map((offer) => {
       const isBest = offer.salePrice === group.lowestPrice;
       const diff = Number((offer.salePrice - group.lowestPrice).toFixed(2));
@@ -65,27 +77,27 @@ export function renderComparisonMatrix(groups, escapeHtml) {
         ? `Lowest · -${pct}%`
         : `+${formatUsd(diff)} more · ${verdict.label}`;
       return `
-        <div class="cmp-row ${isBest ? 'best' : ''}">
-          <span class="cmp-st">${escapeHtml(offer.store)}</span>
-          <span class="cmp-pr">${formatUsd(offer.salePrice)}</span>
-          <span class="cmp-dl">${escapeHtml(deltaText)}</span>
-          <a class="cmp-go" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">Shop ↗</a>
+        <div class="cr ${isBest ? 'best' : ''}">
+          <span><strong>${escapeHtml(offer.store)}</strong></span>
+          <b>${formatUsd(offer.salePrice)}</b>
+          <span class="cdl">${escapeHtml(deltaText)}</span>
+          <a class="cgo" href="${escapeHtml(offer.url)}" target="_blank" rel="noopener noreferrer">Shop ↗</a>
         </div>`;
     }).join('');
     return `
-      <article class="cmp-card" data-compare-group="${escapeHtml(group.id)}">
-        <div class="cmp-top">
-          <h3 class="cmp-t">${escapeHtml(group.label)}</h3>
-          <span class="cmp-sp">${escapeHtml(spreadBadge)}</span>
+      <article class="cc" data-compare-group="${escapeHtml(group.id)}">
+        <div class="ctop">
+          <h3 class="cttl">${escapeHtml(group.label)}</h3>
+          <span class="csp lo">${escapeHtml(spreadBadge)}</span>
         </div>
-        <div class="cmp-rows">${rows}</div>
+        <div class="crws">${rows}</div>
       </article>`;
   }).join('');
 
   return `
-    <div class="cmp-hd">
-      <h2>Side-by-Side Cross-Store Price Compare (${groups.length} matched products)</h2>
-      <p>Identical models audited across multiple retailers so you avoid overpaying.</p>
+    <div class="chd">
+      <h2>Cross-Store Price Compare (${groups.length} matched products${shown.length < groups.length ? `, top ${shown.length} shown` : ''})</h2>
+      <p>Identical models checked at 2–3 stores so you pick the real lowest price.</p>
     </div>
-    <div class="cmp-grid">${cards}</div>`;
+    <div class="cg">${cards}</div>`;
 }

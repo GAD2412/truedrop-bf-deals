@@ -41,7 +41,7 @@ export function filterDeals(deals, state) {
     const pct = computeDiscountPct(deal.salePrice, deal.usualPrice);
     if (pct < minOff) return false;
     if (needle) {
-      const hay = `${deal.product} ${deal.store} ${deal.category} ${deal.evidence} ${deal.promo || ''} ${deal.sourceName}`.toLowerCase();
+      const hay = `${deal.product} ${deal.store} ${deal.category} ${deal.evidence} ${deal.promo || ''} ${deal.promoCode || ''} ${deal.sourceName}`.toLowerCase();
       if (!hay.includes(needle)) return false;
     }
     return true;
@@ -54,6 +54,7 @@ export function diversifyTopDeals(sortedDeals) {
   const seenStores = new Set();
   const seenGroups = new Set();
   const pickedIds = new Set();
+  // Prefer flagship high-savings deals across distinct categories and stores for the top 6 shelf
   for (const pass of ['strict', 'cat-only']) {
     for (const deal of sortedDeals) {
       if (picked.length >= 6) break;

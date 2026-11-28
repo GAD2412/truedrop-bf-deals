@@ -7,30 +7,27 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header id="app-header" class="site-header">
-  <div class="wrap hdr">
-    <div class="brand">
-      <a href="#/" class="logo" id="brand-home"><span class="dot" aria-hidden="true"></span>TrueDrop</a>
-      <p class="sub">Verified Black Friday &amp; Cyber Monday Price Audit</p>
+<header id="app-header" class="hd">
+  <div class="w hdr">
+    <div class="br">
+      <a href="#/" class="lg" id="brand-home"><span class="dt" aria-hidden="true"></span>TrueDrop</a>
+      <p class="sb">Live-Audited Black Friday &amp; Cyber Monday Deals</p>
     </div>
-    <div id="audit-summary" class="stats" aria-label="Catalog audit metrics"></div>
+    <div id="audit-summary" class="st" aria-label="Catalog audit metrics"></div>
   </div>
 </header>
-<main id="app-main" class="wrap main">
-  <section id="filter-bar" class="panel" aria-label="Search and filters"></section>
-  <div id="audit-alert" class="alert" role="status"></div>
-  <section id="compare-section" class="panel cmp-sec" aria-label="Cross-store comparison" hidden></section>
+<main id="app-main" class="w mn">
+  <section id="filter-bar" class="pn" aria-label="Search and filters"></section>
+  <div id="audit-alert" class="al" role="status"></div>
+  <section id="compare-section" class="pn cs" aria-label="Cross-store comparison" hidden></section>
   <section id="deals-section" aria-label="Verified deals">
-    <div id="results-meta" class="meta"></div>
-    <div id="deal-grid" class="grid"></div>
+    <div id="results-meta" class="mt"></div>
+    <div id="deal-grid" class="gd"></div>
   </section>
 </main>
-<aside id="audit-drawer" class="backdrop" aria-modal="true" role="dialog" aria-label="Deal price audit" hidden></aside>
-<footer id="app-footer" class="ftr">
-  <div class="wrap ftr-in">
-    <p>TrueDrop audits live Black Friday &amp; Cyber Monday deals across major retailers.</p>
-    <p id="footer-meta"></p>
-  </div>
+<aside id="audit-drawer" class="bd" aria-modal="true" role="dialog" aria-label="Deal price audit" hidden></aside>
+<footer id="app-footer" class="ft">
+  <div class="w fti"><p>TrueDrop verifies live Black Friday &amp; Cyber Monday listings across major retailers.</p><p id="footer-meta"></p></div>
 </footer>
 <script type="module">import('./main.js');</script>
 </body>
